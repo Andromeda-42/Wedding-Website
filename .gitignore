@@ -4,6 +4,9 @@ node_modules/
 # Build output
 dist/
 
+# Local RSVP submissions
+output/*.csv
+
 # Cloudflare Wrangler
 .wrangler/
 
@@ -23,4 +26,4 @@ pnpm-debug.log*
 .vscode/
 
 #agent
-.AGENTS.md/
+AGENTS.md
