@@ -23,4 +23,4 @@ pnpm-debug.log*
 .vscode/
 
 #agent
-.agents/
+.AGENTS.md/
