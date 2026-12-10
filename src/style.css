@@ -1,14 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Parisienne&display=swap');
 
 :root {
-  --clay: #aa4929;
-  --orange: #f38d4f;
-  --wine: #571f22;
-  --blush: #eed0b8;
-  --olive: #84805d;
-  --amber: #c6803a;
-  --paper: #fff;
-  --blush-wash: color-mix(in srgb, var(--blush) 38%, var(--paper));
+  --clay: #587382;
+  --orange: #8096a1;
+  --wine: #263f32;
+  --blush: #dce7d5;
+  --olive: #748562;
+  --amber: #87926b;
+  --paper: #f7f6ef;
+  --forest: #e5ecdf;
+  --dusty-blue: #aebdca;
+  --blush-wash: #eef2e9;
+  color-scheme: light;
   font-family: Georgia, 'Times New Roman', serif;
   color: var(--wine);
   background: var(--paper);
@@ -36,6 +39,34 @@ main {
   animation: arrive 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+.sparkle-layer {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sparkle-layer .firefly {
+  position: absolute;
+  width: var(--firefly-size);
+  height: var(--firefly-size);
+  border-radius: 50%;
+  background: var(--paper);
+  opacity: 0;
+  box-shadow: 0 0 0.3rem 0.1rem var(--amber), 0 0 0.9rem 0.3rem rgb(135 146 107 / 55%);
+  translate: var(--repel-x, 0px) var(--repel-y, 0px);
+  transition: translate 180ms ease-out;
+  animation: firefly-flight var(--flight-duration) ease-in-out var(--flight-delay) infinite;
+}
+
+@keyframes firefly-flight {
+  0%, 100% { opacity: 0.08; transform: translate(0, 0) scale(0.7); }
+  20% { opacity: 0.75; }
+  48% { opacity: 0.25; transform: translate(var(--drift-x), var(--drift-y)) scale(1); }
+  72% { opacity: 0.9; }
+}
+
 .slide {
   position: relative;
   isolation: isolate;
@@ -52,24 +83,41 @@ main {
 
 .hero-slide { overflow: hidden; }
 
+.hero-corner-flower {
+  position: absolute;
+  z-index: 0;
+  width: clamp(15rem, 36vw, 30rem);
+  height: auto;
+  pointer-events: none;
+}
+
+.hero-corner-flower-bottom {
+  right: 0.5%;
+  bottom: 0.5%;
+}
+
+.hero-corner-flower-top {
+  top: 0.5%;
+  left: 0.5%;
+  transform: rotate(180deg);
+}
+
+.hero-slide > :not(.hero-corner-flower) {
+  position: relative;
+  z-index: 1;
+}
+
 .hero-slide::after {
   position: absolute;
   z-index: -3;
   inset: 5vw;
-  border: 2px solid var(--amber);
+  background:
+    linear-gradient(var(--amber), var(--amber)) right top / calc(96% - 8rem) 2px no-repeat,
+    linear-gradient(var(--amber), var(--amber)) right top / 2px calc(100% - 8rem) no-repeat,
+    linear-gradient(var(--amber), var(--amber)) left bottom / calc(96% - 8rem) 2px no-repeat,
+    linear-gradient(var(--amber), var(--amber)) left bottom / 2px calc(100% - 8rem) no-repeat;
   content: '';
   pointer-events: none;
-}
-
-.page-background {
-  position: absolute;
-  z-index: -2;
-  inset: 50% auto auto 50%;
-  width: 100%;
-  height: 95vh;
-  object-fit: contain;
-  object-position: center;
-  transform: translate(-50%, -50%);
 }
 
 @keyframes arrive {
@@ -110,7 +158,11 @@ h1 {
   line-height: 1;
 }
 
-.date { margin: 1.5rem 0 0; color: var(--wine); }
+.date {
+  margin: 1.5rem 0 0;
+  color: var(--wine);
+  transform: translateX(-0.35rem);
+}
 
 .scroll-prompt {
   position: absolute;
@@ -131,17 +183,44 @@ h1 {
 
 .details-slide {
   gap: 1.25rem;
-  background: var(--wine);
+  background: var(--forest);
 }
 
 .details-slide h2,
 .details-slide .eyebrow {
-  color: var(--blush);
+  color: var(--wine);
 }
 
 .rsvp-slide {
   gap: 1rem;
-  background: var(--blush-wash);
+  background: var(--dusty-blue);
+}
+
+.rsvp-corner-flower {
+  position: absolute;
+  z-index: 0;
+  width: clamp(15rem, 36vw, 30rem);
+  height: auto;
+  pointer-events: none;
+}
+
+.rsvp-corner-flower-top {
+  top: 4%;
+  right: 0%;
+  width: clamp(15.75rem, 37.8vw, 31.5rem);
+  transform: rotate(20deg);
+}
+
+.rsvp-corner-flower-bottom {
+  bottom: 4%;
+  left: 0%;
+  width: clamp(15.75rem, 37.8vw, 31.5rem);
+  transform: rotate(-115deg) scaleX(-1);
+}
+
+.rsvp-slide > :not(.rsvp-corner-flower) {
+  position: relative;
+  z-index: 1;
 }
 
 .details-slide .eyebrow,
@@ -166,7 +245,7 @@ h2 {
   grid-template-columns: minmax(11rem, 0.8fr) minmax(0, 1.7fr);
   align-items: stretch;
   gap: 2rem;
-  width: min(62rem, 100%);
+  width: min(70rem, 100%);
 }
 
 .details-list {
@@ -248,8 +327,8 @@ h2 {
   align-content: center;
   justify-items: start;
   gap: 1rem;
-  min-height: 18rem;
-  padding: clamp(1.5rem, 4vw, 3rem);
+  min-height: clamp(24rem, 58vh, 36rem);
+  padding: clamp(2rem, 5vw, 4rem);
   border: 1px solid var(--amber);
   background: var(--blush);
   color: var(--wine);
@@ -320,7 +399,7 @@ h2 {
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--olive);
   border-radius: 0.3rem;
-  background: #fff;
+  background: var(--blush-wash);
   color: var(--wine);
   font: inherit;
 }
@@ -387,6 +466,7 @@ h2 {
 
 @media (prefers-reduced-motion: reduce) {
   main, .scroll-prompt, .detail-info { animation: none; }
+  .sparkle-layer .firefly { animation: none; opacity: 0.35; transition: none; }
   .details-list button,
   .details-list button::before,
   .details-list button::after { transition: none; }

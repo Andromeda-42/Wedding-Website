@@ -1,9 +1,26 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export default function App() {
   const [submissionState, setSubmissionState] = useState('');
   const [activeDetail, setActiveDetail] = useState(null);
   const [isClosingDetail, setIsClosingDetail] = useState(false);
+  const fireflyLayerRef = useRef(null);
+  const [fireflies] = useState(() => Array.from({ length: 40 }, (_, index) => {
+    const columns = 8;
+    const rows = 5;
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    return {
+      id: index,
+      left: `${((column + 0.15 + Math.random() * 0.7) / columns) * 100}%`,
+      top: `${((row + 0.15 + Math.random() * 0.7) / rows) * 100}%`,
+      duration: `${7 + Math.random() * 11}s`,
+      delay: `${Math.random() * -16}s`,
+      driftX: `${Math.round(Math.random() * 90 - 45)}px`,
+      driftY: `${Math.round(Math.random() * 90 - 45)}px`,
+      size: `${2 + Math.random() * 3}px`,
+    };
+  }), []);
   const detailButtonsRef = useRef(new Map());
   const widthResetTimersRef = useRef(new Map());
   const previousButtonRectsRef = useRef(null);
@@ -15,6 +32,33 @@ export default function App() {
     { id: 'accommodation', title: 'Accommodation' },
     { id: 'gifts', title: 'Gifts' },
   ];
+
+  useEffect(() => {
+    function moveFirefliesAway(event) {
+      const fireflies = fireflyLayerRef.current?.children;
+      if (!fireflies) return;
+
+      for (const firefly of fireflies) {
+        const rect = firefly.getBoundingClientRect();
+        const deltaX = rect.left + rect.width / 2 - event.clientX;
+        const deltaY = rect.top + rect.height / 2 - event.clientY;
+        const distance = Math.hypot(deltaX, deltaY);
+        const radius = 140;
+
+        if (distance < radius && distance > 0) {
+          const push = (radius - distance) * 0.65;
+          firefly.style.setProperty('--repel-x', `${(deltaX / distance) * push}px`);
+          firefly.style.setProperty('--repel-y', `${(deltaY / distance) * push}px`);
+        } else {
+          firefly.style.setProperty('--repel-x', '0px');
+          firefly.style.setProperty('--repel-y', '0px');
+        }
+      }
+    }
+
+    window.addEventListener('pointermove', moveFirefliesAway);
+    return () => window.removeEventListener('pointermove', moveFirefliesAway);
+  }, []);
 
   function rememberDetailButtonPositions() {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -174,17 +218,37 @@ export default function App() {
 
   return (
     <main>
+      <div className="sparkle-layer" aria-hidden="true" ref={fireflyLayerRef}>
+        {fireflies.map((firefly) => (
+          <span
+            className="firefly"
+            key={firefly.id}
+            style={{
+              left: firefly.left,
+              top: firefly.top,
+              '--flight-duration': firefly.duration,
+              '--flight-delay': firefly.delay,
+              '--drift-x': firefly.driftX,
+              '--drift-y': firefly.driftY,
+              '--firefly-size': firefly.size,
+            }}
+          />
+        ))}
+      </div>
       <section className="slide hero-slide" aria-label="Welcome">
-        <img className="page-background" src="/Assets/Background.jpg" alt="" aria-hidden="true" />
+        <img className="hero-corner-flower hero-corner-flower-bottom" src="/Assets/hero%20page%20corner%20flower.png" alt="" aria-hidden="true" />
+        <img className="hero-corner-flower hero-corner-flower-top" src="/Assets/hero%20page%20corner%20flower.png" alt="" aria-hidden="true" />
         <p className="eyebrow">We’re getting married</p>
-        <h1>Our Wedding</h1>
-        <p className="date">Date · Location</p>
+        <h1>Carissa & Daniel</h1>
+        <p className="date">23 - 11 - 2028 · Somewhere</p>
         <a className="scroll-prompt" href="#rsvp" aria-label="Scroll to RSVP">
           <span aria-hidden="true">↓</span>
         </a>
       </section>
 
       <section className="slide rsvp-slide" id="rsvp" aria-labelledby="rsvp-title">
+        <img className="rsvp-corner-flower rsvp-corner-flower-top" src="/Assets/Top%20right%20flower%202.png" alt="" aria-hidden="true" />
+        <img className="rsvp-corner-flower rsvp-corner-flower-bottom" src="/Assets/Top%20right%20flower%202.png" alt="" aria-hidden="true" />
         <p className="eyebrow">We hope you can join us</p>
         <h2 id="rsvp-title">RSVP</h2>
         <form className="rsvp-form" onSubmit={submitRsvp}>
